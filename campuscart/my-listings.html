@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusCart | My Listings</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container section-head" style="margin:0">
+        <div>
+          <h1>My Listings</h1>
+          <p id="my-count">Loading…</p>
+        </div>
+        <a href="sell.html" class="btn btn-primary">+ New Listing</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="owner-list" id="my-listings"></div>
+        <p class="reset-row">
+          <button type="button" class="link-btn" id="reset-btn">Reset demo data</button>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/my-listings.js"></script>
+</body>
+</html>

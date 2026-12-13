@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusCart | Sell an Item</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1 id="page-title">Sell an Item</h1>
+        <p id="page-subtitle">Post your textbook, calculator or lab gear for other students.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="form-wrap">
+        <form id="listing-form" class="form-card" novalidate>
+          <fieldset>
+            <legend>Item details</legend>
+
+            <div class="field">
+              <label for="title">Title <span class="req">*</span></label>
+              <input id="title" name="title" type="text" maxlength="80" required
+                     placeholder="e.g. Casio fx-991ES Plus Calculator" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="category">Category <span class="req">*</span></label>
+                <select id="category" name="category" required>
+                  <option value="">Select category</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="condition">Condition <span class="req">*</span></label>
+                <select id="condition" name="condition" required>
+                  <option value="">Select condition</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="price">Price (Rs) <span class="req">*</span></label>
+              <input id="price" name="price" type="number" min="0" step="1" required placeholder="e.g. 1500" />
+            </div>
+
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" rows="4" maxlength="500"
+                        placeholder="Edition, wear and tear, what's included…"></textarea>
+              <small class="hint" id="desc-count">0/500</small>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your contact info</legend>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="seller">Your name <span class="req">*</span></label>
+                <input id="seller" name="seller" type="text" maxlength="50" required placeholder="e.g. Abdullah Awan" />
+              </div>
+              <div class="field">
+                <label for="phone">Phone / WhatsApp <span class="req">*</span></label>
+                <input id="phone" name="phone" type="tel" required placeholder="03XXXXXXXXX" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="email">Email <span class="opt">(optional)</span></label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" />
+              </div>
+              <div class="field">
+                <label for="location">Meet-up spot on campus <span class="req">*</span></label>
+                <input id="location" name="location" type="text" maxlength="50" required placeholder="e.g. CS Block" />
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <a href="browse.html" class="btn btn-outline" id="cancel-btn">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="submit-btn">Post Listing</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/sell.js"></script>
+</body>
+</html>
