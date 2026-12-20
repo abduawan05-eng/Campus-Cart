@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusCart | Browse Listings</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Browse Listings</h1>
+        <p>Search and filter items posted by students.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="filter-bar">
+          <form id="search-form" class="search-box" role="search">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <label for="search" class="sr-only">Search listings</label>
+            <input id="search" type="search" maxlength="60" autocomplete="off"
+                   placeholder="Search books, calculators, lab gear…" />
+            <button type="button" id="clear-search" class="clear-btn" aria-label="Clear search" hidden>✕</button>
+          </form>
+          <div class="filter-selects">
+            <label class="sr-only" for="condition-filter">Condition</label>
+            <select id="condition-filter"></select>
+            <label class="sr-only" for="sort">Sort by</label>
+            <select id="sort"></select>
+          </div>
+        </div>
+
+        <div class="chips" id="category-chips" aria-label="Filter by category"></div>
+
+        <div class="results-head">
+          <p id="listing-count" aria-live="polite">Loading…</p>
+          <button type="button" class="link-btn" id="reset-filters" hidden>Clear filters</button>
+        </div>
+
+        <div class="card-grid" id="all-listings"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/browse.js"></script>
+</body>
+</html>
