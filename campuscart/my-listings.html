@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusCart | My Listings</title>
+  <meta name="description" content="CampusCart — buy, sell and exchange used textbooks, calculators and lab equipment with students on your campus." />
+  <meta name="theme-color" content="#1f4e79" />
+  <meta property="og:title" content="CampusCart Book &amp; Gear" />
+  <meta property="og:description" content="CampusCart — buy, sell and exchange used textbooks, calculators and lab equipment with students on your campus." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <noscript><div class="noscript">CampusCart needs JavaScript to show listings. Please enable it in your browser.</div></noscript>
+  <main>
+    <section class="page-header">
+      <div class="container section-head" style="margin:0">
+        <div>
+          <h1>My Listings</h1>
+          <p id="my-count">Loading…</p>
+        </div>
+        <a href="sell.html" class="btn btn-primary">+ New Listing</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="owner-list" id="my-listings"></div>
+        <p class="reset-row">
+          <button type="button" class="link-btn" id="reset-btn">Reset demo data</button>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/my-listings.js"></script>
+</body>
+</html>

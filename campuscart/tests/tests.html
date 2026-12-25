@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusCart | Unit Tests</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>" />
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1c2430; }
+    h1 { margin-bottom: 0.2rem; }
+    .summary { padding: 0.8rem 1rem; border-radius: 8px; font-weight: 700; margin: 1rem 0; }
+    .ok { background: #e6f4ea; color: #1e6b3a; }
+    .bad { background: #fdecea; color: #8a2a20; }
+    h2 { font-size: 1.05rem; margin: 1.5rem 0 0.4rem; color: #1f4e79; }
+    li { list-style: none; padding: 0.25rem 0; font-size: 0.93rem; }
+    li.fail { color: #c0392b; font-weight: 600; }
+    small { color: #637083; }
+  </style>
+</head>
+<body>
+  <h1>🧪 CampusCart Unit Tests</h1>
+  <small>Open this page in a browser (or with Live Server). Your saved listings are backed up before the tests and restored after.</small>
+  <div id="summary" class="summary">Running…</div>
+  <div id="results"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/validate.js"></script>
+  <script src="../js/browse.js"></script>
+  <script>
+    /* ---------- Tiny test runner ---------- */
+    const groups = [];
+    let current;
+    function group(name, fn) { current = { name, tests: [] }; groups.push(current); fn(); }
+    function test(name, fn) {
+      try { fn(); current.tests.push({ name, pass: true }); }
+      catch (err) { current.tests.push({ name, pass: false, err: err.message }); }
+    }
+    function eq(actual, expected) {
+      if (JSON.stringify(actual) !== JSON.stringify(expected))
+        throw new Error(`expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+    }
+    const ok = (v) => eq(Boolean(v), true);
+
+    /* Back up real data so tests never touch the user's listings */
+    const backup = localStorage.getItem(STORAGE_KEY);
+
+    group("Helpers", () => {
+      test("escapeHTML escapes < > & \" '", () => eq(escapeHTML(`<b>"A&B'</b>`), "&lt;b&gt;&quot;A&amp;B&#39;&lt;/b&gt;"));
+      test("cleanText trims and collapses spaces", () => eq(cleanText("  Casio   fx  991 "), "Casio fx 991"));
+      test("formatPrice formats rupees", () => eq(formatPrice(2500), "Rs 2,500"));
+      test("formatPrice shows Free for 0", () => eq(formatPrice(0), "Free"));
+      test("getCategory falls back to Other Gear", () => eq(getCategory("unknown").id, "other"));
+      test("timeAgo shows Today for now", () => eq(timeAgo(Date.now()), "Today"));
+      test("WhatsApp number converts 03… to 923…", () => eq(toWhatsAppNumber("0300-1234567"), "923001234567"));
+    });
+
+    group("Phone normalising", () => {
+      test("03001234567 stays the same", () => eq(normalizePhone("03001234567"), "03001234567"));
+      test("+92 300-123 4567 → 03001234567", () => eq(normalizePhone("+92 300-123 4567"), "03001234567"));
+      test("923001234567 → 03001234567", () => eq(normalizePhone("923001234567"), "03001234567"));
+    });
+
+    group("Validation rules", () => {
+      test("title: empty rejected", () => ok(RULES.title("")));
+      test("title: too short rejected", () => ok(RULES.title("abc")));
+      test("title: numbers only rejected", () => ok(RULES.title("123456")));
+      test("title: valid accepted", () => eq(RULES.title("Casio fx-991ES"), ""));
+      test("category: unknown rejected", () => ok(RULES.category("cars")));
+      test("category: valid accepted", () => eq(RULES.category("books"), ""));
+      test("condition: valid accepted", () => eq(RULES.condition("Like New"), ""));
+      test("price: empty rejected", () => ok(RULES.price("")));
+      test("price: decimal rejected", () => ok(RULES.price("12.5")));
+      test("price: negative rejected", () => ok(RULES.price("-5")));
+      test("price: over limit rejected", () => ok(RULES.price("500001")));
+      test("price: 0 (free) accepted", () => eq(RULES.price("0"), ""));
+      test("price: 1500 accepted", () => eq(RULES.price("1500"), ""));
+      test("description: 501 chars rejected", () => ok(RULES.description("a".repeat(501))));
+      test("description: empty accepted (optional)", () => eq(RULES.description(""), ""));
+      test("seller: digits rejected", () => ok(RULES.seller("Ali123")));
+      test("seller: valid accepted", () => eq(RULES.seller("Abdullah Awan"), ""));
+      test("phone: short number rejected", () => ok(RULES.phone("12345")));
+      test("phone: landline rejected", () => ok(RULES.phone("0612345678")));
+      test("phone: +92 format accepted", () => eq(RULES.phone("+92 300 1234567"), ""));
+      test("email: empty accepted (optional)", () => eq(RULES.email(""), ""));
+      test("email: invalid rejected", () => ok(RULES.email("bad@")));
+      test("email: valid accepted", () => eq(RULES.email("ali@example.com"), ""));
+      test("location: 1 char rejected", () => ok(RULES.location("x")));
+      test("location: valid accepted", () => eq(RULES.location("CS Block"), ""));
+    });
+
+    group("Storage (CRUD)", () => {
+      resetListings();
+      test("seeds 8 sample listings on first load", () => eq(getAllListings().length, 8));
+      test("listings are sorted newest first", () => {
+        const l = getAllListings();
+        ok(l.every((x, i) => i === 0 || l[i - 1].createdAt >= x.createdAt));
+      });
+      let added;
+      test("addListing saves and marks it as mine", () => {
+        added = addListing({ title: "Test Book", category: "books", price: 100, condition: "Good", seller: "Tester", phone: "03001234567", location: "Lab" });
+        ok(added && added.mine && getListingById(added.id));
+        eq(getAllListings().length, 9);
+      });
+      test("getMyListings returns only my listings", () => eq(getMyListings().map((l) => l.id), [added.id]));
+      test("updateListing changes fields and keeps id", () => {
+        const u = updateListing(added.id, { price: 250 });
+        eq([u.id, u.price], [added.id, 250]);
+      });
+      test("updateListing on unknown id returns null", () => eq(updateListing("nope", { price: 1 }), null));
+      test("deleteListing removes it", () => {
+        ok(deleteListing(added.id));
+        eq(getListingById(added.id), null);
+      });
+      test("deleteListing on unknown id returns false", () => eq(deleteListing("nope"), false));
+      test("corrupted storage is repaired", () => {
+        localStorage.setItem(STORAGE_KEY, "{broken json");
+        eq(getAllListings().length, 8);
+      });
+      test("non-array storage is repaired", () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ a: 1 }));
+        eq(getAllListings().length, 8);
+      });
+    });
+
+    group("Search & filters", () => {
+      resetListings();
+      const all = getAllListings();
+      const base = { q: "", category: "all", condition: "all", sort: "newest" };
+      test("no filters returns everything", () => eq(applyFilters(all, base).length, 8));
+      test("category filter: books → 3", () => eq(applyFilters(all, { ...base, category: "books" }).length, 3));
+      test("condition filter: Like New → 3", () => eq(applyFilters(all, { ...base, condition: "Like New" }).length, 3));
+      test("keyword is case-insensitive: CASIO → 2", () => eq(applyFilters(all, { ...base, q: "CASIO" }).length, 2));
+      test("every word must match: 'casio good' → 1", () => eq(applyFilters(all, { ...base, q: "casio good" }).length, 1));
+      test("searches location too: 'cs block' → 2", () => eq(applyFilters(all, { ...base, q: "cs block" }).length, 2));
+      test("no match returns empty list", () => eq(applyFilters(all, { ...base, q: "zzzz" }).length, 0));
+      test("combined filters: books + Fair → 1", () => eq(applyFilters(all, { ...base, category: "books", condition: "Fair" }).length, 1));
+      test("sort price low → high", () => {
+        const p = applyFilters(all, { ...base, sort: "price-asc" }).map((l) => l.price);
+        eq(p, [...p].sort((a, b) => a - b));
+      });
+      test("sort price high → low", () => {
+        const p = applyFilters(all, { ...base, sort: "price-desc" }).map((l) => l.price);
+        eq(p, [...p].sort((a, b) => b - a));
+      });
+    });
+
+    /* Restore the user's data */
+    if (backup === null) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, backup);
+
+    /* ---------- Show results ---------- */
+    let passed = 0, failed = 0;
+    document.getElementById("results").innerHTML = groups.map((g) => `
+      <h2>${g.name}</h2>
+      <ul>${g.tests.map((t) => {
+        t.pass ? passed++ : failed++;
+        return `<li class="${t.pass ? "" : "fail"}">${t.pass ? "✅" : "❌"} ${escapeHTML(t.name)}${t.err ? ` — <small>${escapeHTML(t.err)}</small>` : ""}</li>`;
+      }).join("")}</ul>`).join("");
+
+    const summary = document.getElementById("summary");
+    summary.textContent = failed ? `❌ ${failed} failed, ${passed} passed` : `✅ All ${passed} tests passed`;
+    summary.className = "summary " + (failed ? "bad" : "ok");
+  </script>
+</body>
+</html>
